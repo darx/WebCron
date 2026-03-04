@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en-GB">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>WebCron</title>
+    <link rel="stylesheet" href="popup.css" />
+  </head>
+  <body>
+    <main class="popup">
+      <header class="header">
+        <div>
+          <p class="eyebrow">WebCron</p>
+          <h1>Quick Control</h1>
+        </div>
+        <div class="header-actions">
+          <button id="theme-toggle" class="btn btn-ghost" type="button">Theme</button>
+          <button id="open-options" class="btn btn-primary" type="button">Options</button>
+        </div>
+      </header>
+
+      <section class="stats">
+        <article class="stat">
+          <p class="stat-label">Schedules</p>
+          <p id="stat-total" class="stat-value">0</p>
+        </article>
+        <article class="stat">
+          <p class="stat-label">Enabled</p>
+          <p id="stat-enabled" class="stat-value">0</p>
+        </article>
+        <article class="stat">
+          <p class="stat-label">History</p>
+          <p id="stat-history" class="stat-value">0</p>
+        </article>
+      </section>
+
+      <section class="actions">
+        <button id="open-dashboard" class="btn btn-muted" type="button">Open dashboard</button>
+        <button id="open-schedules" class="btn btn-muted" type="button">Open schedules</button>
+      </section>
+
+      <section class="list-wrap">
+        <div class="list-header">
+          <h2>Upcoming</h2>
+          <button id="refresh" class="btn btn-ghost" type="button">Refresh</button>
+        </div>
+        <ul id="schedule-list" class="list"></ul>
+      </section>
+
+      <p id="status" class="status" aria-live="polite"></p>
+    </main>
+
+    <template id="schedule-item-template">
+      <li class="item">
+        <div class="item-main">
+          <p class="item-name"></p>
+          <p class="item-meta"></p>
+        </div>
+        <button class="btn btn-small run-now" type="button">Run</button>
+      </li>
+    </template>
+
+    <script src="popup.js" type="module"></script>
+  </body>
+</html>

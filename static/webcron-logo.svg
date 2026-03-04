@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 200" role="img" aria-label="WebCron logo">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0f172a" />
+      <stop offset="100%" stop-color="#1e293b" />
+    </linearGradient>
+    <linearGradient id="accent" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#38bdf8" />
+      <stop offset="100%" stop-color="#22d3ee" />
+    </linearGradient>
+  </defs>
+  <rect x="12" y="12" width="176" height="176" rx="32" fill="url(#bg)" />
+  <circle cx="100" cy="100" r="50" fill="none" stroke="#e2e8f0" stroke-width="10" />
+  <path d="M100 100 L100 70" stroke="url(#accent)" stroke-width="10" stroke-linecap="round" />
+  <path d="M100 100 L129 112" stroke="url(#accent)" stroke-width="10" stroke-linecap="round" />
+  <circle cx="100" cy="100" r="8" fill="#22d3ee" />
+  <text x="224" y="98" fill="#0f172a" font-family="Inter, Segoe UI, Roboto, sans-serif" font-size="62" font-weight="700" letter-spacing="-1">WebCron</text>
+  <text x="226" y="135" fill="#475569" font-family="Inter, Segoe UI, Roboto, sans-serif" font-size="20" font-weight="500">Schedule automation for the open web</text>
+</svg>

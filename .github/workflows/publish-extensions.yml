@@ -1,0 +1,127 @@
+name: Publish Extensions
+
+on:
+  workflow_dispatch:
+    inputs:
+      publish_chrome:
+        description: Publish to Chrome Web Store
+        type: boolean
+        default: true
+      publish_firefox:
+        description: Publish to Firefox Add-ons
+        type: boolean
+        default: true
+      firefox_channel:
+        description: Firefox signing channel
+        required: true
+        default: listed
+        type: choice
+        options:
+          - listed
+          - unlisted
+  push:
+    tags:
+      - "v*"
+
+jobs:
+  build:
+    name: Build Packages
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build Chrome + Firefox outputs
+        env:
+          FIREFOX_EXTENSION_ID: ${{ secrets.FIREFOX_EXTENSION_ID }}
+        run: bash scripts/publish-extensions.sh build
+
+      - name: Upload Chrome package
+        uses: actions/upload-artifact@v4
+        with:
+          name: chrome-extension
+          path: chrome-extension.zip
+          if-no-files-found: error
+
+      - name: Upload Firefox source
+        uses: actions/upload-artifact@v4
+        with:
+          name: firefox-build
+          path: build-firefox
+          if-no-files-found: error
+
+      - name: Upload Firefox package
+        uses: actions/upload-artifact@v4
+        with:
+          name: firefox-extension
+          path: firefox-extension.zip
+          if-no-files-found: error
+
+  publish_chrome:
+    name: Publish Chrome Web Store
+    needs: build
+    runs-on: ubuntu-latest
+    if: github.event_name == 'push' || inputs.publish_chrome
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Download Chrome package
+        uses: actions/download-artifact@v4
+        with:
+          name: chrome-extension
+
+      - name: Authenticate with Google
+        id: auth
+        uses: google-github-actions/auth@v3
+        with:
+          credentials_json: ${{ secrets.CWS_SERVICE_ACCOUNT_KEY_JSON }}
+          token_format: access_token
+          access_token_scopes: https://www.googleapis.com/auth/chromewebstore
+
+      - name: Upload to Chrome Web Store
+        env:
+          CWS_EXTENSION_ID: ${{ secrets.CWS_EXTENSION_ID }}
+          CWS_PUBLISH_TARGET: ${{ secrets.CWS_PUBLISH_TARGET }}
+          CWS_ACCESS_TOKEN: ${{ steps.auth.outputs.access_token }}
+          PUBLISH_CHROME: "1"
+        run: bash scripts/publish-extensions.sh publish-chrome
+
+  publish_firefox:
+    name: Publish Firefox Add-ons
+    needs: build
+    runs-on: ubuntu-latest
+    if: github.event_name == 'push' || inputs.publish_firefox
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Download Firefox build
+        uses: actions/download-artifact@v4
+        with:
+          name: firefox-build
+          path: build-firefox
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Sign and submit to AMO
+        env:
+          FIREFOX_CHANNEL: ${{ inputs.firefox_channel || 'listed' }}
+          AMO_JWT_ISSUER: ${{ secrets.AMO_JWT_ISSUER }}
+          AMO_JWT_SECRET: ${{ secrets.AMO_JWT_SECRET }}
+          PUBLISH_FIREFOX: "1"
+        run: bash scripts/publish-extensions.sh publish-firefox
+
+      - name: Upload signed Firefox package
+        uses: actions/upload-artifact@v4
+        with:
+          name: firefox-signed
+          path: web-ext-artifacts
+          if-no-files-found: error
